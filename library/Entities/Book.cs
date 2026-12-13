@@ -5,7 +5,7 @@ public class Book
     public int Id { get; set; }
     public Author Author { get; set; } = null!;
 
-    public int AuthorId { get; set; }
+    public required int AuthorId { get; set; }
 
     public required string Isbn { get; set; }
 
@@ -17,4 +17,6 @@ public class Book
 
     public int TotalCopies { get; set; }
     public required string Title { get; set; }
+
+    public List<Genre> Genres {get; set;} = [];
 }
