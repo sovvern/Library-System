@@ -54,7 +54,7 @@ Simple, everyday Git only: branches, pushing, pull requests, merging and rebasin
   - Read your own PR's **Files changed** tab before merging, the way a reviewer would.
   - Merge it with **Create a merge commit**. Then switch to `main` locally and pull.
   - Delete the branch, locally and on GitHub.
-- [ ] **G.3** **Never commit secrets** (with 0.4)
+- [x] **G.3** **Never commit secrets** (with 0.4)
   - Your connection string has a database password. Before you commit, decide how to keep it out of Git. Look up `dotnet user-secrets`.
   - Run `git log -p` on your commit and check that no password appears.
 - [ ] **G.4** **Read the history** (after Level 1)
@@ -80,7 +80,7 @@ Simple, everyday Git only: branches, pushing, pull requests, merging and rebasin
 - [x] **0.1** Create a solution and a web API project: `dotnet new sln`, `dotnet new webapi`, `dotnet sln add`. Use **one project** for now; you'll split it into layers in Level 8.
 - [x] **0.2** Add the packages `Npgsql.EntityFrameworkCore.PostgreSQL` and `Microsoft.EntityFrameworkCore.Design`. Install the tool with `dotnet tool install --global dotnet-ef`.
 - [x] **0.3** Create the 5 entity classes in an `Entities/` folder. Use `required` and `?` correctly. Add navigation properties: `Book.Author`, `Author.Books`, `Book.Genres`, `Genre.Books`, `Loan.Book`, `Loan.Member`, `Member.Loans`.
-- [ ] **0.4** Create `LibraryDbContext` with a `DbSet` for each entity. Put the connection string in `appsettings.Development.json` and register the context in `Program.cs`.
+- [x] **0.4** Create `LibraryDbContext` with a `DbSet` for each entity. Put the connection string in `appsettings.Development.json` and register the context in `Program.cs`.
 - [ ] **0.5** Override `OnModelCreating` to configure:
   - unique indexes on `Isbn`, `Email` and `Genre.Name`
   - `Price` as `decimal(10,2)`

@@ -13,4 +13,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Genre> Genres => Set<Genre>();
     public DbSet<Member> Members => Set<Member>();
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Author>().Property(a => a.Name).HasMaxLength(50);
+        modelBuilder.Entity<Book>().HasIndex(b => b.Isbn).IsUnique();
+        modelBuilder.Entity<Book>().Property(b => b.Price).HasPrecision(10,2);
+        modelBuilder.Entity<Book>().Property(b => b.Title).HasMaxLength(80);
+        modelBuilder.Entity<Genre>().HasIndex(g => g.Name).IsUnique();
+        modelBuilder.Entity<Genre>().Property(g => g.Name).HasMaxLength(50);
+        modelBuilder.Entity<Member>().HasIndex(m => m.Email).IsUnique();
+    }
+
 }
