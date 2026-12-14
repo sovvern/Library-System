@@ -1,3 +1,4 @@
 {
-    "dotnet.defaultSolution": "library.slnx"
+    "dotnet.defaultSolution": "library.slnx",
+    "files.autoSave": "afterDelay"
 }

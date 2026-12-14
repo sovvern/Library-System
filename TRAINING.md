@@ -43,12 +43,12 @@ Simple, everyday Git only: branches, pushing, pull requests, merging and rebasin
 4. Push the branch and open a pull request (PR) on GitHub.
 5. Merge the PR on GitHub, then update your local `main`.
 
-- [ ] **G.1** **Setup** (now, before finishing 0.3)
+- [x] **G.1** **Setup** (now, before finishing 0.3)
   - `git init`, then add a `.gitignore` for .NET. You saw the template for it in `dotnet new list`.
   - Check with `git status` that `bin/` and `obj/` are **not** listed. Why shouldn't they be in Git?
   - Make the first commit on `main`.
   - Create an empty repository on GitHub, then `git remote add origin <url>` and push `main`. Find the option that makes `main` track `origin/main`, so later you can just type `git push`.
-- [ ] **G.2** **First branch and PR** (with the rest of 0.3)
+- [x] **G.2** **First branch and PR** (with the rest of 0.3)
   - Create a branch for the entities, for example `feature/entities`. Find the command that creates a branch **and** switches to it.
   - Commit `Genre`, `Member` and `Loan`, push the branch, and open a PR.
   - Read your own PR's **Files changed** tab before merging, the way a reviewer would.
@@ -79,7 +79,7 @@ Simple, everyday Git only: branches, pushing, pull requests, merging and rebasin
 
 - [x] **0.1** Create a solution and a web API project: `dotnet new sln`, `dotnet new webapi`, `dotnet sln add`. Use **one project** for now; you'll split it into layers in Level 8.
 - [x] **0.2** Add the packages `Npgsql.EntityFrameworkCore.PostgreSQL` and `Microsoft.EntityFrameworkCore.Design`. Install the tool with `dotnet tool install --global dotnet-ef`.
-- [ ] **0.3** Create the 5 entity classes in an `Entities/` folder. Use `required` and `?` correctly. Add navigation properties: `Book.Author`, `Author.Books`, `Book.Genres`, `Genre.Books`, `Loan.Book`, `Loan.Member`, `Member.Loans`.
+- [x] **0.3** Create the 5 entity classes in an `Entities/` folder. Use `required` and `?` correctly. Add navigation properties: `Book.Author`, `Author.Books`, `Book.Genres`, `Genre.Books`, `Loan.Book`, `Loan.Member`, `Member.Loans`.
 - [ ] **0.4** Create `LibraryDbContext` with a `DbSet` for each entity. Put the connection string in `appsettings.Development.json` and register the context in `Program.cs`.
 - [ ] **0.5** Override `OnModelCreating` to configure:
   - unique indexes on `Isbn`, `Email` and `Genre.Name`
