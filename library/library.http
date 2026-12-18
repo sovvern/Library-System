@@ -1,6 +1,9 @@
 @library_HostAddress = http://localhost:5218
 
-GET {{library_HostAddress}}/weatherforecast/
+
+
+GET {{library_HostAddress}}/greet/miguel
 Accept: application/json
 
 ###
+GET {{library_HostAddress}}/lifetime

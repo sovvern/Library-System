@@ -81,12 +81,12 @@ Simple, everyday Git only: branches, pushing, pull requests, merging and rebasin
 - [x] **0.2** Add the packages `Npgsql.EntityFrameworkCore.PostgreSQL` and `Microsoft.EntityFrameworkCore.Design`. Install the tool with `dotnet tool install --global dotnet-ef`.
 - [x] **0.3** Create the 5 entity classes in an `Entities/` folder. Use `required` and `?` correctly. Add navigation properties: `Book.Author`, `Author.Books`, `Book.Genres`, `Genre.Books`, `Loan.Book`, `Loan.Member`, `Member.Loans`.
 - [x] **0.4** Create `LibraryDbContext` with a `DbSet` for each entity. Put the connection string in `appsettings.Development.json` and register the context in `Program.cs`.
-- [ ] **0.5** Override `OnModelCreating` to configure:
+- [x] **0.5** Override `OnModelCreating` to configure:
   - unique indexes on `Isbn`, `Email` and `Genre.Name`
   - `Price` as `decimal(10,2)`
   - a max length on `Title` and `Name`
-- [ ] **0.6** Create and apply the first migration. Open the database and check that the tables, foreign keys and the join table for Book↔Genre all exist.
-- [ ] **0.7** Turn on SQL logging in `appsettings.Development.json`:
+- [x] **0.6** Create and apply the first migration. Open the database and check that the tables, foreign keys and the join table for Book↔Genre all exist.
+- [x] **0.7** Turn on SQL logging in `appsettings.Development.json`:
   ```json
   "Microsoft.EntityFrameworkCore.Database.Command": "Information"
   ```
@@ -100,8 +100,8 @@ Simple, everyday Git only: branches, pushing, pull requests, merging and rebasin
 
 These isolate DI so you understand it before the database is involved.
 
-- [ ] **1.1** Create `IClock` with a `DateTime UtcNow { get; }` property and a `SystemClock` class that implements it. Register it, inject it into a `GET /time` endpoint and return the time.
-- [ ] **1.2** Create `IGreetingService` with two implementations, `EnglishGreeting` and `ArabicGreeting`. Register one, test it, then switch to the other by changing **only the registration line**. That's the point of interfaces.
+- [x] **1.1** Create `IClock` with a `DateTime UtcNow { get; }` property and a `SystemClock` class that implements it. Register it, inject it into a `GET /time` endpoint and return the time.
+- [x] **1.2** Create `IGreetingService` with two implementations, `EnglishGreeting` and `ArabicGreeting`. Register one, test it, then switch to the other by changing **only the registration line**. That's the point of interfaces.
 - [ ] **1.3** **Lifetime experiment.** Create an `OperationIdService` that generates a `Guid` in its constructor.
   - Register it 3 ways under 3 interfaces: `ISingletonOp`, `IScopedOp`, `ITransientOp`.
   - In one endpoint, inject **each one twice** and also a helper service that injects them too. Return all the Guids.
@@ -233,8 +233,32 @@ Write the SQL by hand first for every task in this level.
 
 ---
 
+## Level 9: Docker basics (only after Level 8)
+
+Simple, everyday Docker only. The goal: run PostgreSQL and your API in containers, and understand what each command does. No Kubernetes, no cloud.
+
+**Words to know first:** an **image** is a template (like a class). A **container** is a running copy of an image (like an object). A **Dockerfile** is the recipe that builds an image.
+
+- [ ] **9.1** **First container.** Install Docker Desktop and run `docker run hello-world`. Then try `docker ps`, `docker ps -a` and `docker images`. Explain in your own words: what is the difference between an image and a container?
+- [ ] **9.2** **PostgreSQL in a container.** Run the official `postgres` image with a name, a password (an environment variable) and a port mapping (`-p`). Point your connection string at it, apply your migrations, and call `POST /dev/seed`.
+  - Practise `docker stop`, `docker start`, `docker logs` and `docker rm`.
+  - What does `-p 5433:5432` mean? Which number is on your machine and which is inside the container?
+- [ ] **9.3** **Volumes: keep your data.** Delete the Postgres container and create it again. Is your data still there? Now do it again with a **volume** (`-v`) and check that the data survives.
+- [ ] **9.4** **Dockerfile for the API.** Write a `Dockerfile` that builds and runs `library`. Look up the official .NET example. It uses **two stages**: the `sdk` image to build and the smaller `aspnet` image to run. Why two stages? Also add a `.dockerignore` so `bin/` and `obj/` aren't copied.
+- [ ] **9.5** **Run your API image.** `docker build -t library-api .`, then `docker run` it with a port mapping. Pass the connection string as an environment variable (look up how `ConnectionStrings__...` maps to `appsettings.json`).
+  - It can't reach the database at `localhost`. Why? What does `localhost` mean **inside** a container?
+- [ ] **9.6** **Docker Compose.** Write a `compose.yaml` with two services, `db` and `api`. Start everything with `docker compose up` and stop it with `docker compose down`.
+  - The API connects to the database using the **service name** as the host, not `localhost`.
+  - Use a named volume for the database data.
+  - Never put real passwords in a file you commit. Use a `.env` file and add it to `.gitignore` (remember G.3).
+
+✅ **Done when:** one `docker compose up` starts the database and the API, the endpoints work, and you can explain image vs container, port mapping, and volumes without notes.
+
+---
+
 ## Order and pacing
 
 - Levels 0–1 in the first session. Levels 3–5 are the core: **don't skip the "do it twice" tasks**, because the repetition is what makes it stick.
+- Level 9 (Docker) comes last. Don't start it until Level 8 is done, so you learn one new thing at a time.
 - If a task takes over 30 minutes, send your attempt and the error, and ask for a hint rather than the answer.
 - Keep a `NOTES.md` in the project. After each level, write down 3 things you learned in your own words.
