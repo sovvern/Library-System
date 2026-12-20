@@ -7,3 +7,6 @@ Accept: application/json
 
 ###
 GET {{library_HostAddress}}/lifetime
+
+###
+GET {{library_HostAddress}}/due-date

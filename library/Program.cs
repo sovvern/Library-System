@@ -1,5 +1,7 @@
+using library;
 using library.Data;
 using library.Services;
+using library.Settings;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,12 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Default");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<IClock, SystemClock>();
-builder.Services.AddScoped<IGreetingService, ArabicGreeting>();
 
-builder.Services.AddScoped<IScopedOp, OperationIdService>();
-builder.Services.AddSingleton<ISingletonOp, OperationIdService>();
-builder.Services.AddTransient<ITransientOp, OperationIdService>();
+builder.Services.AddLibraryServices(builder.Configuration);
 var app = builder.Build();
 
 app.MapGet("/time", (IClock clock) => clock.UtcNow);
@@ -39,5 +37,5 @@ app.MapGet(
         };
     }
 );
-
+app.MapGet("/due-date", (IDueDateCalculator dueDateCalculator) => dueDateCalculator.GetDueDateUtc());
 app.Run();

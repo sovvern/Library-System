@@ -102,14 +102,14 @@ These isolate DI so you understand it before the database is involved.
 
 - [x] **1.1** Create `IClock` with a `DateTime UtcNow { get; }` property and a `SystemClock` class that implements it. Register it, inject it into a `GET /time` endpoint and return the time.
 - [x] **1.2** Create `IGreetingService` with two implementations, `EnglishGreeting` and `ArabicGreeting`. Register one, test it, then switch to the other by changing **only the registration line**. That's the point of interfaces.
-- [ ] **1.3** **Lifetime experiment.** Create an `OperationIdService` that generates a `Guid` in its constructor.
+- [x] **1.3** **Lifetime experiment.** Create an `OperationIdService` that generates a `Guid` in its constructor.
   - Register it 3 ways under 3 interfaces: `ISingletonOp`, `IScopedOp`, `ITransientOp`.
   - In one endpoint, inject **each one twice** and also a helper service that injects them too. Return all the Guids.
   - Call the endpoint twice and explain in your own words why some Guids match and others don't.
-- [ ] **1.4** **Service depending on a service.** Create `IDueDateCalculator`, which injects `IClock` and returns `UtcNow + 14 days`. Notice you never wrote `new` for either one.
-- [ ] **1.5** **Break it on purpose.** Register `IDueDateCalculator` as **Singleton** and `IClock` as **Scoped**. Run the app and read the error. Fix it, and write down the rule in one sentence.
-- [ ] **1.6** **Options pattern.** In `appsettings.json` add `"LibrarySettings": { "LoanDays": 14, "MaxLoansPerMember": 3 }`. Create a `LibrarySettings` class, bind it with `builder.Services.Configure<LibrarySettings>(...)`, and inject `IOptions<LibrarySettings>` into the calculator in place of the hard-coded 14.
-- [ ] **1.7** **Extension method.** Move all of your registrations into `public static IServiceCollection AddLibraryServices(this IServiceCollection services)`, the way the Orders project does with `AddInfrastructure`. `Program.cs` should then have one line for them.
+- [x] **1.4** **Service depending on a service.** Create `IDueDateCalculator`, which injects `IClock` and returns `UtcNow + 14 days`. Notice you never wrote `new` for either one.
+- [x] **1.5** **Break it on purpose.** Register `IDueDateCalculator` as **Singleton** and `IClock` as **Scoped**. Run the app and read the error. Fix it, and write down the rule in one sentence.
+- [x] **1.6** **Options pattern.** In `appsettings.json` add `"LibrarySettings": { "LoanDays": 14, "MaxLoansPerMember": 3 }`. Create a `LibrarySettings` class, bind it with `builder.Services.Configure<LibrarySettings>(...)`, and inject `IOptions<LibrarySettings>` into the calculator in place of the hard-coded 14.
+- [x] **1.7** **Extension method.** Move all of your registrations into `public static IServiceCollection AddLibraryServices(this IServiceCollection services)`, the way the Orders project does with `AddInfrastructure`. `Program.cs` should then have one line for them.
 
 ✅ **Done when:** you can explain Singleton, Scoped and Transient without notes.
 
@@ -130,6 +130,13 @@ Always accept a **request DTO** (a `record`) and never the entity directly. Retu
 
   Think about which one is safe when two requests arrive at the same moment.
 - [ ] **2.7** **Seed endpoint.** `POST /dev/seed` uses `AddRange` to insert 10 authors, 6 genres, 40 books, 15 members and 60 loans, some returned, some overdue and some active. Use a single `SaveChangesAsync`. You need this data for everything below.
+- [ ] **2.8** **Business rules in the database.** Move `LoanDays` and `MaxLoansPerMember` out of `appsettings.json` into a table, so you can change them while the app runs, without a deploy or a restart.
+  - Create a `LibraryRules` entity with `Id`, `LoanDays` and `MaxLoansPerMember`. The table has **one row**. Add a migration and insert the default row (14 and 3). Look up `HasData` for seeding it in the migration.
+  - `GET /admin/rules` returns the current rules. `PUT /admin/rules` changes them: load the row, change it, `SaveChangesAsync`. Validate the input: `LoanDays` must be greater than 0.
+  - Change `DueDateCalculator` to read `LoanDays` from the database. It now needs `AppDbContext`, which is Scoped. Which lifetimes can the calculator have now? (Remember 1.5.)
+  - Reading from the database is async, so the method has to change to `Task<DateTime> GetDueDateUtcAsync()`, in the interface too. Notice how async spreads to every caller.
+  - Change `LoanDays` with `PUT`, then call `/due-date` and check that the result changed with no restart.
+  - Think: every loan now runs an extra query to read the rules. Is that a problem? (Bonus: look up `IMemoryCache`.)
 
 ---
 
@@ -213,7 +220,7 @@ Write the SQL by hand first for every task in this level.
 - [ ] **7.1** `POST /loans` (borrow a book). In order:
   1. Check the member exists and isn't deleted.
   2. Check the book has `AvailableCopies > 0`.
-  3. Check the member has fewer than `MaxLoansPerMember` active loans (from the options in 1.6).
+  3. Check the member has fewer than `MaxLoansPerMember` active loans (from the rules table in 2.8).
   4. Create the loan, with `DueAtUtc` from `IDueDateCalculator`.
   5. Decrease `AvailableCopies`.
 
